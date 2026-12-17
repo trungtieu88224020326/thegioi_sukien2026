@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VnExpress Special Interactive — Hành Trình Chuyển Mình 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Merriweather (Editorial Serif) & Inter (Clean Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        vne: {
+                            burgundy: '#9F224E',
+                            burgundyDark: '#7A193B',
+                            ink: '#222222',
+                            muted: '#757575',
+                            surface: '#F7F7F7',
+                            border: '#E5E5E5',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Merriweather', 'Georgia', 'serif'],
+                        sans: ['Inter', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Editorial Reset & Locking */
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #FFFFFF;
+            color: #222222;
+            font-family: 'Inter', Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Horizontal Slides Track */
+        #slides-track {
+            display: flex;
+            width: 500vw;
+            height: 100vh;
+            transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+            will-change: transform;
+        }
+
+        .editorial-slide {
+            width: 100vw;
+            height: 100vh;
+            flex-shrink: 0;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-top: 64px; /* Header height */
+            padding-bottom: 76px; /* Flight path bar height */
+        }
+
+        /* Subtle Aviation Grid Background for Hero */
+        .aviation-grid {
+            background-image: 
+                linear-gradient(to right, rgba(159, 34, 78, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(159, 34, 78, 0.05) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        /* Staggered Reveal Animations per Slide */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .editorial-slide.is-active .reveal-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .editorial-slide.is-active .reveal-delay-1 { transition-delay: 0.15s; }
+        .editorial-slide.is-active .reveal-delay-2 { transition-delay: 0.28s; }
+        .editorial-slide.is-active .reveal-delay-3 { transition-delay: 0.40s; }
+        .editorial-slide.is-active .reveal-delay-4 { transition-delay: 0.52s; }
+
+        /* Airplane Transition Overlay */
+        #airplane-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        #airplane-overlay.flying {
+            opacity: 1;
+        }
+
+        #airplane-actor {
+            position: absolute;
+            top: 46%;
+            left: -180px;
+            width: 150px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            will-change: transform, opacity;
+        }
+
+        /* Forward Flight (Left -> Right with gentle arc) */
+        @keyframes flyForward {
+            0% {
+                transform: translate3d(-15vw, 35px, 0) rotate(-6deg) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            50% {
+                transform: translate3d(50vw, -45px, 0) rotate(0deg) scale(1.1);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(118vw, 25px, 0) rotate(6deg) scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        /* Backward Flight (Right -> Left, flipped horizontally) */
+        @keyframes flyBackward {
+            0% {
+                transform: translate3d(118vw, 35px, 0) scaleX(-1) rotate(-6deg) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            50% {
+                transform: translate3d(50vw, -45px, 0) scaleX(-1) rotate(0deg) scale(1.1);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(-15vw, 25px, 0) scaleX(-1) rotate(6deg) scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        .animate-fly-forward {
+            animation: flyForward 0.85s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+        }
+        .animate-fly-backward {
+            animation: flyBackward 0.85s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+        }
+
+        /* Contrail Dash Animation */
+        .contrail-line {
+            stroke-dasharray: 8 6;
+            animation: contrailFlow 0.4s linear infinite;
+        }
+        @keyframes contrailFlow {
+            to { stroke-dashoffset: -14; }
+        }
+
+        /* Mini Plane on Bottom Flight Bar */
+        #mini-plane-indicator {
+            transition: left 0.85s cubic-bezier(0.76, 0, 0.24, 1), transform 0.3s ease;
+        }
+
+        /* Custom subtle scrollbar for smaller screens */
+        .editorial-slide::-webkit-scrollbar {
+            width: 5px;
+        }
+        .editorial-slide::-webkit-scrollbar-thumb {
+            background: #E5E5E5;
+            border-radius: 99px;
+        }
+
+        /* Toast Notification */
+        #toast-notification {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-white text-vne-ink select-none">
+
+    <!-- =========================================================
+         TOP EDITORIAL HEADER (VnExpress Masthead)
+    ========================================================== -->
+    <header class="fixed top-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-vne-border z-50 px-4 sm:px-8 flex items-center justify-between">
+        <!-- Left: Masthead Logo + Special Tag -->
+        <div class="flex items-center gap-3">
+            <button onclick="goToSlide(0)" class="flex items-center gap-2 group focus:outline-none" title="Về trang bìa">
+                <span class="font-serif font-black text-xl sm:text-2xl tracking-tight text-vne-burgundy group-hover:text-vne-burgundyDark transition-colors">
+                    VnExpress
+                </span>
+            </button>
+            <span class="h-4 w-[1px] bg-vne-border hidden sm:inline-block"></span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest bg-vne-burgundy/10 text-vne-burgundy border border-vne-burgundy/20">
+                Special Interactive
+            </span>
+        </div>
+
+        <!-- Center: Current Event Indicator -->
+        <div class="hidden md:flex items-center gap-2 text-xs font-medium text-vne-muted">
+            <span class="w-2 h-2 rounded-full bg-vne-burgundy animate-pulse"></span>
+            <span id="header-event-label" class="text-vne-ink font-semibold">Chặng 1/5: Khởi hành — Hành Trình Chuyển Mình 2026</span>
+        </div>
+
+        <!-- Right: Prev / Next Controls -->
+        <div class="flex items-center gap-2">
+            <span id="mobile-counter" class="md:hidden text-xs font-semibold text-vne-muted mr-1">1 / 5</span>
+            <button id="btn-prev" onclick="prevSlide()" aria-label="Màn hình trước"
+                class="w-9 h-9 rounded-full border border-vne-border flex items-center justify-center text-vne-ink hover:border-vne-burgundy hover:text-vne-burgundy hover:bg-vne-burgundy/5 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <button id="btn-next" onclick="nextSlide()" aria-label="Màn hình tiếp theo"
+                class="w-9 h-9 rounded-full border border-vne-border flex items-center justify-center text-vne-ink hover:border-vne-burgundy hover:text-vne-burgundy hover:bg-vne-burgundy/5 transition-all disabled:opacity-30 disabled:cursor-not-allowed">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         AIRPLANE TRANSITION OVERLAY
+    ========================================================== -->
+    <div id="airplane-overlay" aria-hidden="true">
+        <div id="airplane-actor">
+            <!-- Contrail + Crisp Editorial Airplane SVG -->
+            <svg width="210" height="80" viewBox="0 0 210 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible drop-shadow-lg">
+                <!-- Fading dashed contrail / wind streaks -->
+                <path d="M-80 40 L95 40" stroke="#9F224E" stroke-width="2.5" stroke-opacity="0.45" class="contrail-line" stroke-linecap="round"/>
+                <path d="M-40 31 L85 31" stroke="#9F224E" stroke-width="1.2" stroke-opacity="0.25" class="contrail-line" stroke-linecap="round"/>
+                <path d="M-40 49 L85 49" stroke="#9F224E" stroke-width="1.2" stroke-opacity="0.25" class="contrail-line" stroke-linecap="round"/>
+                <!-- Airplane Body (Facing Right) -->
+                <g transform="translate(95, 10)">
+                    <!-- Tail fin -->
+                    <path d="M8 28 L0 12 L10 12 L22 26 Z" fill="#7A193B"/>
+                    <!-- Fuselage -->
+                    <path d="M6 30 C6 25, 14 23, 24 23 L78 23 C88 23, 98 27, 102 30 C98 33, 88 36, 78 36 L24 36 C14 36, 6 34, 6 30 Z" fill="#9F224E"/>
+                    <!-- Cockpit window -->
+                    <path d="M82 25 L92 27.5 L82 29 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+                    <!-- Cabin windows -->
+                    <circle cx="70" cy="28" r="1.4" fill="#FFFFFF" fill-opacity="0.85"/>
+                    <circle cx="63" cy="28" r="1.4" fill="#FFFFFF" fill-opacity="0.85"/>
+                    <circle cx="56" cy="28" r="1.4" fill="#FFFFFF" fill-opacity="0.85"/>
+                    <circle cx="49" cy="28" r="1.4" fill="#FFFFFF" fill-opacity="0.85"/>
+                    <circle cx="42" cy="28" r="1.4" fill="#FFFFFF" fill-opacity="0.85"/>
+                    <!-- Main Wing (Top/Foreground) -->
+                    <path d="M44 31 L28 54 L40 54 L64 31 Z" fill="#B82A5C"/>
+                    <!-- Back Wing -->
+                    <path d="M48 24 L36 6 L46 6 L62 24 Z" fill="#7A193B"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MAIN HORIZONTAL VIEWPORT & 5 EDITORIAL SLIDES
+    ========================================================== -->
+    <main class="w-screen h-screen overflow-hidden relative">
+        <div id="slides-track">
+
+            <!-- =================================================
+                 SLIDE 1: HERO / KHỞI HÀNH
+            ================================================== -->
+            <section class="editorial-slide aviation-grid flex items-center justify-center is-active" data-index="0">
+                <div class="max-w-5xl mx-auto px-6 sm:px-10 w-full py-6">
+                    <div class="bg-white/90 backdrop-blur-sm border border-vne-border rounded-2xl p-8 sm:p-12 shadow-sm relative overflow-hidden">
+                        <!-- Subtle decorative flight arc SVG -->
+                        <svg class="absolute -right-12 -top-12 w-72 h-72 text-vne-burgundy/5 pointer-events-none" viewBox="0 0 200 200" fill="none">
+                            <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+                            <circle cx="100" cy="100" r="60" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+                        </svg>
+
+                        <!-- Top Metadata Badges -->
+                        <div class="reveal-item flex flex-wrap items-center gap-2.5 mb-6">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-vne-burgundy text-white">
+                                Chuyên đề Đặc biệt
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-medium bg-vne-surface text-vne-muted border border-vne-border">
+                                Tin tức • Phóng sự Ảnh • Video
+                            </span>
+                            <span class="text-xs text-vne-muted ml-auto font-medium">
+                                Thứ Năm, 17/12/2026
+                            </span>
+                        </div>
+
+                        <!-- Editorial Headline -->
+                        <h1 class="reveal-item reveal-delay-1 font-serif font-black text-3xl sm:text-5xl lg:text-[54px] leading-[1.18] text-vne-ink mb-6">
+                            Hành Trình Chuyển Mình <span class="text-vne-burgundy">2026</span>
+                        </h1>
+
+                        <!-- Standfirst / Lead -->
+                        <p class="reveal-item reveal-delay-2 text-base sm:text-lg text-vne-muted leading-relaxed max-w-3xl mb-8">
+                            Từ những đại công trường hàng không tầm cỡ khu vực, diện mạo giao thông xanh đô thị đến bước ngoặt trí tuệ nhân tạo trong tòa soạn số — cùng cất cánh qua 4 chặng sự kiện tiêu biểu định hình Việt Nam năm 2026.
+                        </p>
+
+                        <!-- CTA & Scroll Hint -->
+                        <div class="reveal-item reveal-delay-3 flex flex-wrap items-center gap-5 pt-4 border-t border-vne-border">
+                            <button onclick="nextSlide()"
+                                class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-vne-burgundy hover:bg-vne-burgundyDark text-white font-semibold text-sm sm:text-base shadow-sm transition-all hover:shadow-md active:scale-[0.99]">
+                                <span>Bắt đầu hành trình</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </button>
+
+                            <div class="flex items-center gap-2 text-xs sm:text-sm text-vne-muted">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-vne-surface border border-vne-border text-vne-ink font-semibold">→</span>
+                                <span>Cuộn chuột hoặc nhấn phím mũi tên để chuyển chặng</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================
+                 SLIDE 2: SỰ KIỆN 1 — TIN TỨC & INFOGRAPHIC
+            ================================================== -->
+            <section class="editorial-slide bg-white flex items-center" data-index="1">
+                <div class="max-w-6xl mx-auto px-6 sm:px-10 w-full py-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                        <!-- Left Column: News Article & Key Metrics -->
+                        <div class="lg:col-span-6 space-y-5">
+                            <div class="reveal-item flex items-center gap-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-vne-burgundy">Thời sự</span>
+                                <span class="text-vne-border">•</span>
+                                <span class="text-xs font-medium text-vne-muted">Chặng 2 — Tin tức & Dữ liệu</span>
+                            </div>
+
+                            <h2 class="reveal-item reveal-delay-1 font-serif font-bold text-2xl sm:text-4xl leading-snug text-vne-ink">
+                                Hạ tầng Hàng không: Cất cánh từ sân bay Long Thành
+                            </h2>
+
+                            <p class="reveal-item reveal-delay-2 text-sm sm:text-base text-vne-muted leading-relaxed">
+                                Cảng hàng không quốc tế Long Thành chính thức bước vào giai đoạn khai thác thương mại đầu tiên, mở ra cửa ngõ giao thương hàng không hiện đại bậc nhất Đông Nam Á, giảm tải áp lực cho Tân Sơn Nhất và kết nối trực tiếp vùng kinh tế trọng điểm phía Nam.
+                            </p>
+
+                            <!-- 3 Key Data Highlight Cards -->
+                            <div class="reveal-item reveal-delay-3 grid grid-cols-3 gap-3 pt-2">
+                                <div class="bg-vne-surface border border-vne-border rounded-xl p-3.5 sm:p-4">
+                                    <div class="font-serif font-black text-xl sm:text-2xl text-vne-burgundy">100 Tr</div>
+                                    <div class="text-[11px] sm:text-xs text-vne-muted mt-1 leading-tight">Hành khách / năm (toàn dự án)</div>
+                                </div>
+                                <div class="bg-vne-surface border border-vne-border rounded-xl p-3.5 sm:p-4">
+                                    <div class="font-serif font-black text-xl sm:text-2xl text-vne-burgundy">4</div>
+                                    <div class="text-[11px] sm:text-xs text-vne-muted mt-1 leading-tight">Đường cất hạ cánh chuẩn 4F</div>
+                                </div>
+                                <div class="bg-vne-surface border border-vne-border rounded-xl p-3.5 sm:p-4">
+                                    <div class="font-serif font-black text-xl sm:text-2xl text-vne-burgundy">5.000</div>
+                                    <div class="text-[11px] sm:text-xs text-vne-muted mt-1 leading-tight">Hecta tổng diện tích quy hoạch</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Editorial Illustration Card -->
+                        <div class="lg:col-span-6 reveal-item reveal-delay-2">
+                            <figure class="bg-vne-surface border border-vne-border rounded-2xl overflow-hidden shadow-sm">
+                                <!-- Crisp Editorial SVG Illustration of Long Thanh Airport Lotus Roof -->
+                                <div class="relative aspect-[16/10] bg-gradient-to-b from-[#F4E8EC] via-[#FBF7F8] to-[#EAEAEA] flex items-center justify-center overflow-hidden">
+                                    <svg viewBox="0 0 640 400" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                        <!-- Sky & Sun -->
+                                        <circle cx="510" cy="85" r="36" fill="#9F224E" fill-opacity="0.12"/>
+                                        <circle cx="510" cy="85" r="22" fill="#9F224E" fill-opacity="0.2"/>
+                                        <!-- Distant Runway & Horizon -->
+                                        <rect x="0" y="270" width="640" height="130" fill="#E5E5E5"/>
+                                        <path d="M0 320 L640 320" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 14"/>
+                                        <!-- Air Traffic Control Tower -->
+                                        <rect x="495" y="135" width="16" height="135" fill="#757575"/>
+                                        <polygon points="483,135 523,135 516,115 490,115" fill="#222222"/>
+                                        <rect x="490" y="120" width="26" height="6" fill="#9F224E"/>
+                                        <!-- Iconic Lotus Terminal Roof -->
+                                        <path d="M60 270 C110 185, 220 165, 300 220 C380 165, 470 185, 510 270 Z" fill="#FFFFFF" stroke="#9F224E" stroke-width="3"/>
+                                        <path d="M120 270 C175 195, 265 180, 300 235 C335 180, 415 195, 455 270 Z" fill="#F7F7F7" stroke="#9F224E" stroke-width="2"/>
+                                        <!-- Glass Facade -->
+                                        <rect x="115" y="235" width="340" height="35" fill="#222222" fill-opacity="0.85"/>
+                                        <g stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.5">
+                                            <line x1="155" y1="235" x2="155" y2="270"/>
+                                            <line x1="195" y1="235" x2="195" y2="270"/>
+                                            <line x1="235" y1="235" x2="235" y2="270"/>
+                                            <line x1="275" y1="235" x2="275" y2="270"/>
+                                            <line x1="315" y1="235" x2="315" y2="270"/>
+                                            <line x1="355" y1="235" x2="355" y2="270"/>
+                                            <line x1="395" y1="235" x2="395" y2="270"/>
+                                        </g>
+                                        <!-- Taking-off Aircraft Silhouette -->
+                                        <g transform="translate(110, 95) rotate(-14)">
+                                            <path d="M0 12 L42 12 L52 8 L44 16 L0 16 Z" fill="#9F224E"/>
+                                            <path d="M18 12 L10 0 L18 0 L28 12 Z" fill="#7A193B"/>
+                                            <path d="M4 12 L0 5 L5 5 L10 12 Z" fill="#7A193B"/>
+                                        </g>
+                                        <path d="M20 132 Q70 122 105 110" stroke="#9F224E" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity="0.5" fill="none"/>
+                                    </svg>
+                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-white/90 text-[11px] font-semibold text-vne-ink border border-vne-border">
+                                        Đồ họa: Nhà ga hình hoa sen
+                                    </span>
+                                </div>
+                                <figcaption class="p-4 text-xs sm:text-sm text-vne-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border-t border-vne-border">
+                                    <span>Phối cảnh nhà ga hành khách Long Thành và tháp không lưu trung tâm.</span>
+                                    <span class="text-[11px] font-semibold text-vne-ink shrink-0">Nguồn: Ban Quản lý Dự án / VnExpress</span>
+                                </figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================
+                 SLIDE 3: SỰ KIỆN 2 — PHÓNG SỰ ẢNH (PHOTO STORY)
+            ================================================== -->
+            <section class="editorial-slide bg-vne-surface flex items-center" data-index="2">
+                <div class="max-w-6xl mx-auto px-6 sm:px-10 w-full py-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Left: Editorial Context -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="reveal-item flex items-center gap-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-vne-burgundy">Phóng sự Ảnh</span>
+                                <span class="text-vne-border">•</span>
+                                <span class="text-xs font-medium text-vne-muted">Chặng 3 — Đô thị</span>
+                            </div>
+
+                            <h2 class="reveal-item reveal-delay-1 font-serif font-bold text-2xl sm:text-4xl leading-snug text-vne-ink">
+                                Nhịp sống Đô thị & Giao thông Xanh
+                            </h2>
+
+                            <p class="reveal-item reveal-delay-2 text-sm sm:text-base text-vne-muted leading-relaxed">
+                                Những tuyến đường sắt đô thị trên cao, mạng lưới xe buýt điện không phát thải và không gian đi bộ ven sông đang từng bước thay đổi thói quen di chuyển hàng ngày của hàng triệu người dân tại TP HCM và Hà Nội.
+                            </p>
+
+                            <!-- Active Photo Caption Box -->
+                            <div class="reveal-item reveal-delay-3 bg-white border-l-4 border-vne-burgundy rounded-r-xl p-4 shadow-sm">
+                                <div id="photo-title" class="font-serif font-bold text-sm sm:text-base text-vne-ink mb-1">
+                                    Tuyến Metro số 1 Bến Thành — Suối Tiên
+                                </div>
+                                <p id="photo-caption" class="text-xs sm:text-sm text-vne-muted leading-relaxed">
+                                    Đoàn tàu điện lướt qua khu vực cầu Sài Gòn vào giờ cao điểm sáng, giúp rút ngắn thời gian di chuyển từ cửa ngõ phía Đông vào trung tâm chỉ còn 25 phút.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Interactive Photo Gallery + Thumbnails -->
+                        <div class="lg:col-span-7 reveal-item reveal-delay-2 space-y-3">
+                            <!-- Main Active Photo Frame -->
+                            <div class="relative bg-white border border-vne-border rounded-2xl overflow-hidden shadow-sm group cursor-pointer" onclick="openLightbox()">
+                                <div id="main-photo-stage" class="aspect-[16/10] w-full flex items-center justify-center bg-vne-surface transition-all duration-300">
+                                    <!-- Injected by JS -->
+                                </div>
+                                <button type="button" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-black/65 hover:bg-vne-burgundy text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-sm transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                                    </svg>
+                                    <span>Phóng to</span>
+                                </button>
+                            </div>
+
+                            <!-- 3 Clickable Thumbnails -->
+                            <div class="grid grid-cols-3 gap-3" id="photo-thumbnails">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================
+                 SLIDE 4: SỰ KIỆN 3 — PHÓNG SỰ VIDEO (CANVAS PLAYER)
+            ================================================== -->
+            <section class="editorial-slide bg-white flex items-center" data-index="3">
+                <div class="max-w-6xl mx-auto px-6 sm:px-10 w-full py-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Left: Interactive VnExpress Video Player -->
+                        <div class="lg:col-span-7 reveal-item reveal-delay-1">
+                            <div class="bg-[#141414] rounded-2xl overflow-hidden border border-vne-border shadow-md">
+                                <!-- Canvas Stage -->
+                                <div class="relative aspect-video w-full bg-[#111] overflow-hidden">
+                                    <canvas id="editorial-video-canvas" class="w-full h-full block"></canvas>
+
+                                    <!-- Top Live/Special Badge -->
+                                    <div class="absolute top-3 left-3 flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-vne-burgundy text-white text-[10px] font-bold uppercase tracking-wider">
+                                            VnExpress Video
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded bg-black/60 text-white/90 text-[10px] font-medium backdrop-blur-sm">
+                                            HD • 60fps
+                                        </span>
+                                    </div>
+
+                                    <!-- Synchronized Vietnamese Subtitle Overlay -->
+                                    <div class="absolute bottom-4 left-4 right-4 flex justify-center pointer-events-none">
+                                        <p id="video-subtitle" class="bg-black/75 text-white text-xs sm:text-sm px-3.5 py-1.5 rounded-lg text-center max-w-lg backdrop-blur-sm leading-snug">
+                                            Trí tuệ nhân tạo đang hỗ trợ phóng viên phân tích dữ liệu thời gian thực...
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Custom VnExpress Video Controls Bar -->
+                                <div class="bg-[#1B1B1B] px-4 py-3 flex items-center gap-3 text-white">
+                                    <button id="video-play-btn" onclick="toggleVideoPlay()" aria-label="Phát hoặc tạm dừng"
+                                        class="w-9 h-9 rounded-full bg-vne-burgundy hover:bg-vne-burgundyDark flex items-center justify-center shrink-0 transition-colors">
+                                        <svg id="icon-play" class="w-4 h-4 ml-0.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                        <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                        </svg>
+                                    </button>
+
+                                    <!-- Progress Scrubber -->
+                                    <div class="flex-1 flex flex-col gap-1">
+                                        <input id="video-scrubber" type="range" min="0" max="45" step="0.1" value="0"
+                                            class="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#9F224E]">
+                                    </div>
+
+                                    <!-- Timecode -->
+                                    <span id="video-timecode" class="text-xs font-mono text-white/80 shrink-0 w-24 text-right">
+                                        00:00 / 00:45
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Video Story Details & Related Highlights -->
+                        <div class="lg:col-span-5 space-y-5">
+                            <div class="reveal-item flex items-center gap-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-vne-burgundy">Số hóa • Video</span>
+                                <span class="text-vne-border">•</span>
+                                <span class="text-xs font-medium text-vne-muted">Chặng 4 — Công nghệ</span>
+                            </div>
+
+                            <h2 class="reveal-item reveal-delay-1 font-serif font-bold text-2xl sm:text-3xl leading-snug text-vne-ink">
+                                Công nghệ AI trong Tòa soạn Số
+                            </h2>
+
+                            <p class="reveal-item reveal-delay-2 text-sm sm:text-base text-vne-muted leading-relaxed">
+                                Từ tổng hợp dữ liệu lớn, kiểm chứng thông tin đến cá nhân hóa trải nghiệm đọc báo đa phương tiện, AI trở thành trợ lý đắc lực giúp nhà báo tập trung vào chiều sâu phân tích.
+                            </p>
+
+                            <!-- Related News Highlights -->
+                            <div class="reveal-item reveal-delay-3 space-y-2.5 pt-2 border-t border-vne-border">
+                                <div class="text-xs font-bold uppercase tracking-wider text-vne-muted">Điểm tin nổi bật</div>
+                                <div class="p-3 rounded-xl bg-vne-surface border border-vne-border flex items-start gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-vne-burgundy/10 text-vne-burgundy font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <div class="text-xs sm:text-sm text-vne-ink font-medium">Tự động hóa bản tin tài chính & chứng khoán trong 3 giây.</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-vne-surface border border-vne-border flex items-start gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-vne-burgundy/10 text-vne-burgundy font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <div class="text-xs sm:text-sm text-vne-ink font-medium">Công cụ kiểm chứng hình ảnh & video chống tin giả deepfake.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================
+                 SLIDE 5: SỰ KIỆN 4 — ĐA PHƯƠNG TIỆN & TỔNG KẾT
+            ================================================== -->
+            <section class="editorial-slide bg-vne-surface flex items-center" data-index="4">
+                <div class="max-w-5xl mx-auto px-6 sm:px-10 w-full py-6">
+                    <div class="bg-white border border-vne-border rounded-2xl p-6 sm:p-10 shadow-sm space-y-6">
+                        <div class="reveal-item flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-vne-burgundy">Góc nhìn • Tổng kết</span>
+                                <span class="text-vne-border">•</span>
+                                <span class="text-xs font-medium text-vne-muted">Chặng 5 — Hạ cánh</span>
+                            </div>
+                            <span class="text-xs font-semibold text-vne-burgundy bg-vne-burgundy/10 px-2.5 py-1 rounded-full">
+                                Tầm nhìn 2030
+                            </span>
+                        </div>
+
+                        <h2 class="reveal-item reveal-delay-1 font-serif font-black text-2xl sm:text-4xl leading-snug text-vne-ink">
+                            Tầm nhìn 2030: Kết nối toàn cầu
+                        </h2>
+
+                        <!-- Pull-quote in Merriweather Italic with Burgundy Border -->
+                        <blockquote class="reveal-item reveal-delay-2 border-l-4 border-vne-burgundy pl-5 py-1 my-2">
+                            <p class="font-serif italic text-base sm:text-xl text-vne-ink leading-relaxed">
+                                “Hạ tầng hiện đại mở ra không gian phát triển mới, nhưng chính con người và khát vọng đổi mới sáng tạo mới là đôi cánh đưa Việt Nam vươn xa trên bản đồ thế giới.”
+                            </p>
+                            <footer class="text-xs sm:text-sm text-vne-muted mt-2 font-sans not-italic">
+                                — Ban Biên tập Chuyên đề VnExpress Special Interactive
+                            </footer>
+                        </blockquote>
+
+                        <!-- Mini Interactive Event Timeline (2026 - 2030) -->
+                        <div class="reveal-item reveal-delay-3 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="p-4 rounded-xl bg-vne-surface border border-vne-border">
+                                <div class="text-xs font-bold text-vne-burgundy mb-1">2026</div>
+                                <div class="text-sm font-semibold text-vne-ink">Khai thác Long Thành GĐ1</div>
+                                <div class="text-xs text-vne-muted mt-1">Kết nối cao tốc & đường sắt đô thị đồng bộ.</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-vne-surface border border-vne-border">
+                                <div class="text-xs font-bold text-vne-burgundy mb-1">2028</div>
+                                <div class="text-sm font-semibold text-vne-ink">Đô thị thông minh & AI</div>
+                                <div class="text-xs text-vne-muted mt-1">60% dịch vụ công & giao thông vận hành số hóa.</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-vne-surface border border-vne-border">
+                                <div class="text-xs font-bold text-vne-burgundy mb-1">2030</div>
+                                <div class="text-sm font-semibold text-vne-ink">Trung tâm trung chuyển khu vực</div>
+                                <div class="text-xs text-vne-muted mt-1">Hội nhập sâu chuỗi cung ứng xanh toàn cầu.</div>
+                            </div>
+                        </div>
+
+                        <!-- Actions: Share / Copy Link & Fly Back to Start -->
+                        <div class="reveal-item reveal-delay-4 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-vne-border">
+                            <div class="flex items-center gap-3">
+                                <button onclick="copyShareLink()"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-vne-border bg-white hover:bg-vne-surface text-vne-ink text-sm font-medium transition-colors">
+                                    <svg class="w-4 h-4 text-vne-burgundy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                    </svg>
+                                    <span>Sao chép liên kết</span>
+                                </button>
+                            </div>
+
+                            <button onclick="goToSlide(0)"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-vne-burgundy hover:bg-vne-burgundyDark text-white text-sm font-semibold shadow-sm transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                <span>Bay lại từ đầu</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =========================================================
+         PERSISTENT BOTTOM FLIGHT-PATH TIMELINE BAR
+    ========================================================== -->
+    <footer class="fixed bottom-0 left-0 right-0 h-[76px] bg-white/95 backdrop-blur-md border-t border-vne-border z-50 px-4 sm:px-10 flex items-center justify-center">
+        <div class="w-full max-w-4xl relative flex items-center justify-between">
+            <!-- Base Dashed Route Line -->
+            <div class="absolute left-4 right-4 top-3.5 h-[2px] border-t-2 border-dashed border-vne-border z-0"></div>
+            <!-- Active Progress Fill -->
+            <div id="flight-progress-fill" class="absolute left-4 top-3.5 h-[2px] bg-vne-burgundy z-0 transition-all duration-700" style="width: 0%;"></div>
+
+            <!-- Gliding Mini Airplane Icon -->
+            <div id="mini-plane-indicator" class="absolute top-0.5 -ml-3.5 z-20 pointer-events-none" style="left: 2%;">
+                <div class="w-7 h-7 rounded-full bg-vne-burgundy text-white flex items-center justify-center shadow-md">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 5 Waypoint Stops -->
+            <button onclick="goToSlide(0)" class="waypoint-btn relative z-10 flex flex-col items-center group focus:outline-none" data-step="0">
+                <span class="w-3.5 h-3.5 rounded-full bg-vne-burgundy border-2 border-white ring-2 ring-vne-burgundy transition-all mt-2"></span>
+                <span class="text-[11px] font-semibold text-vne-burgundy mt-1.5 hidden sm:block">Chặng 1: Khởi hành</span>
+                <span class="text-[10px] font-semibold text-vne-burgundy mt-1.5 sm:hidden">1</span>
+            </button>
+
+            <button onclick="goToSlide(1)" class="waypoint-btn relative z-10 flex flex-col items-center group focus:outline-none" data-step="1">
+                <span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-vne-border group-hover:border-vne-burgundy transition-all mt-2"></span>
+                <span class="text-[11px] font-medium text-vne-muted group-hover:text-vne-ink mt-1.5 hidden sm:block">Chặng 2: Tin tức</span>
+                <span class="text-[10px] font-medium text-vne-muted mt-1.5 sm:hidden">2</span>
+            </button>
+
+            <button onclick="goToSlide(2)" class="waypoint-btn relative z-10 flex flex-col items-center group focus:outline-none" data-step="2">
+                <span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-vne-border group-hover:border-vne-burgundy transition-all mt-2"></span>
+                <span class="text-[11px] font-medium text-vne-muted group-hover:text-vne-ink mt-1.5 hidden sm:block">Chặng 3: Ảnh</span>
+                <span class="text-[10px] font-medium text-vne-muted mt-1.5 sm:hidden">3</span>
+            </button>
+
+            <button onclick="goToSlide(3)" class="waypoint-btn relative z-10 flex flex-col items-center group focus:outline-none" data-step="3">
+                <span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-vne-border group-hover:border-vne-burgundy transition-all mt-2"></span>
+                <span class="text-[11px] font-medium text-vne-muted group-hover:text-vne-ink mt-1.5 hidden sm:block">Chặng 4: Video</span>
+                <span class="text-[10px] font-medium text-vne-muted mt-1.5 sm:hidden">4</span>
+            </button>
+
+            <button onclick="goToSlide(4)" class="waypoint-btn relative z-10 flex flex-col items-center group focus:outline-none" data-step="4">
+                <span class="w-3.5 h-3.5 rounded-full bg-white border-2 border-vne-border group-hover:border-vne-burgundy transition-all mt-2"></span>
+                <span class="text-[11px] font-medium text-vne-muted group-hover:text-vne-ink mt-1.5 hidden sm:block">Chặng 5: Tổng kết</span>
+                <span class="text-[10px] font-medium text-vne-muted mt-1.5 sm:hidden">5</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         LIGHTBOX MODAL FOR PHOTO STORY (SLIDE 3)
+    ========================================================== -->
+    <div id="photo-lightbox" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[70] hidden items-center justify-center p-4 sm:p-8" onclick="closeLightbox(event)">
+        <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl relative" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" aria-label="Đóng"
+                class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-vne-burgundy text-white flex items-center justify-center transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <div id="lightbox-stage" class="aspect-[16/10] w-full bg-vne-surface"></div>
+            <div class="p-5 bg-white border-t border-vne-border">
+                <h3 id="lightbox-title" class="font-serif font-bold text-lg text-vne-ink"></h3>
+                <p id="lightbox-caption" class="text-sm text-vne-muted mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TOAST NOTIFICATION
+    ========================================================== -->
+    <div id="toast-notification" class="fixed bottom-24 right-6 bg-vne-ink text-white text-sm px-4 py-3 rounded-xl shadow-lg z-[80] opacity-0 translate-y-4 pointer-events-none flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Đã sao chép liên kết bài viết!</span>
+    </div>
+
+    <!-- =========================================================
+         APPLICATION JAVASCRIPT
+    ========================================================== -->
+    <script>
+        /* -------------------------------------------------------
+           1. SLIDE NAVIGATION & AIRPLANE TRANSITION ENGINE
+        ------------------------------------------------------- */
+        const TOTAL_SLIDES = 5;
+        let currentSlide = 0;
+        let isTransitioning = false;
+        const TRANSITION_LOCK_MS = 850;
+
+        const slideLabels = [
+            'Chặng 1/5: Khởi hành — Hành Trình Chuyển Mình 2026',
+            'Chặng 2/5: Thời sự — Sân bay Quốc tế Long Thành',
+            'Chặng 3/5: Phóng sự Ảnh — Nhịp sống Đô thị Xanh',
+            'Chặng 4/5: Video — Công nghệ AI trong Tòa soạn Số',
+            'Chặng 5/5: Tổng kết — Tầm nhìn 2030 Kết nối toàn cầu'
+        ];
+
+        const track = document.getElementById('slides-track');
+        const slides = document.querySelectorAll('.editorial-slide');
+        const headerLabel = document.getElementById('header-event-label');
+        const mobileCounter = document.getElementById('mobile-counter');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const airplaneOverlay = document.getElementById('airplane-overlay');
+        const airplaneActor = document.getElementById('airplane-actor');
+        const miniPlane = document.getElementById('mini-plane-indicator');
+        const progressFill = document.getElementById('flight-progress-fill');
+        const waypointBtns = document.querySelectorAll('.waypoint-btn');
+
+        function triggerAirplaneAnimation(direction) {
+            // Reset animation classes
+            airplaneOverlay.classList.remove('flying');
+            airplaneActor.classList.remove('animate-fly-forward', 'animate-fly-backward');
+            void airplaneActor.offsetWidth; // Force reflow
+
+            airplaneOverlay.classList.add('flying');
+            if (direction === 'forward') {
+                airplaneActor.classList.add('animate-fly-forward');
+                miniPlane.style.transform = 'scaleX(1)';
+            } else {
+                airplaneActor.classList.add('animate-fly-backward');
+                miniPlane.style.transform = 'scaleX(-1)';
+            }
+
+            setTimeout(() => {
+                airplaneOverlay.classList.remove('flying');
+            }, TRANSITION_LOCK_MS);
+        }
+
+        function updateUI() {
+            // Slide track transform
+            track.style.transform = `translate3d(-${currentSlide * 100}vw, 0, 0)`;
+
+            // Active class for staggered reveal animations
+            slides.forEach((slide, idx) => {
+                slide.classList.toggle('is-active', idx === currentSlide);
+            });
+
+            // Header & Controls
+            headerLabel.textContent = slideLabels[currentSlide];
+            mobileCounter.textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.disabled = currentSlide === TOTAL_SLIDES - 1;
+
+            // Bottom Flight Path Progress Bar
+            const pct = (currentSlide / (TOTAL_SLIDES - 1)) * 100;
+            // Keep mini plane visually aligned with first & last dots
+            const visualLeft = 2 + (pct * 0.96);
+            miniPlane.style.left = `${visualLeft}%`;
+            progressFill.style.width = `calc(${pct}% - ${pct === 0 ? 0 : 16}px)`;
+
+            waypointBtns.forEach((btn, idx) => {
+                const dot = btn.querySelector('span:first-child');
+                const labels = btn.querySelectorAll('span:not(:first-child)');
+                if (idx <= currentSlide) {
+                    dot.className = 'w-3.5 h-3.5 rounded-full bg-vne-burgundy border-2 border-white ring-2 ring-vne-burgundy transition-all mt-2';
+                } else {
+                    dot.className = 'w-3.5 h-3.5 rounded-full bg-white border-2 border-vne-border group-hover:border-vne-burgundy transition-all mt-2';
+                }
+                labels.forEach(lbl => {
+                    if (idx === currentSlide) {
+                        lbl.classList.add('text-vne-burgundy', 'font-semibold');
+                        lbl.classList.remove('text-vne-muted', 'font-medium');
+                    } else {
+                        lbl.classList.remove('text-vne-burgundy', 'font-semibold');
+                        lbl.classList.add('text-vne-muted', 'font-medium');
+                    }
+                });
+            });
+        }
+
+        function goToSlide(targetIndex) {
+            if (isTransitioning || targetIndex === currentSlide || targetIndex < 0 || targetIndex >= TOTAL_SLIDES) {
+                return;
+            }
+            isTransitioning = true;
+            const direction = targetIndex > currentSlide ? 'forward' : 'backward';
+            currentSlide = targetIndex;
+
+            triggerAirplaneAnimation(direction);
+            updateUI();
+
+            setTimeout(() => {
+                isTransitioning = false;
+            }, TRANSITION_LOCK_MS);
+        }
+
+        function nextSlide() {
+            goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            goToSlide(currentSlide - 1);
+        }
+
+        // Mouse Wheel Listener (1 scroll = 1 full screen)
+        window.addEventListener('wheel', (e) => {
+            if (document.getElementById('photo-lightbox').classList.contains('flex')) return;
+            e.preventDefault();
+            if (isTransitioning) return;
+
+            const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            if (delta > 18) {
+                nextSlide();
+            } else if (delta < -18) {
+                prevSlide();
+            }
+        }, { passive: false });
+
+        // Keyboard Navigation
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                return;
+            }
+            if (document.getElementById('photo-lightbox').classList.contains('flex')) return;
+
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Touch Swipe Support
+        let touchStartX = 0;
+        let touchStartY = 0;
+        window.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+            if (document.getElementById('photo-lightbox').classList.contains('flex')) return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        /* -------------------------------------------------------
+           2. PHOTO STORY GALLERY (SLIDE 3)
+        ------------------------------------------------------- */
+        const photoStories = [
+            {
+                title: 'Tuyến Metro số 1 Bến Thành — Suối Tiên',
+                caption: 'Đoàn tàu điện lướt qua khu vực cầu Sài Gòn vào giờ cao điểm sáng, giúp rút ngắn thời gian di chuyển từ cửa ngõ phía Đông vào trung tâm chỉ còn 25 phút.',
+                svg: `<svg viewBox="0 0 640 400" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="640" height="400" fill="#EEF4F8"/>
+                    <circle cx="520" cy="80" r="35" fill="#FDE68A" fill-opacity="0.7"/>
+                    <!-- City Skyline -->
+                    <rect x="40" y="130" width="55" height="190" fill="#CBD5E1"/>
+                    <rect x="110" y="95" width="65" height="225" fill="#94A3B8"/>
+                    <rect x="195" y="150" width="50" height="170" fill="#CBD5E1"/>
+                    <rect x="440" y="110" width="70" height="210" fill="#94A3B8"/>
+                    <rect x="530" y="145" width="60" height="175" fill="#CBD5E1"/>
+                    <!-- Elevated Viaduct -->
+                    <rect x="0" y="255" width="640" height="22" fill="#475569"/>
+                    <rect x="80" y="277" width="26" height="123" fill="#64748B"/>
+                    <rect x="305" y="277" width="26" height="123" fill="#64748B"/>
+                    <rect x="530" y="277" width="26" height="123" fill="#64748B"/>
+                    <!-- Modern Metro Train -->
+                    <path d="M90 255 L520 255 C548 255, 560 232, 545 212 L105 212 C95 212, 90 220, 90 230 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                    <rect x="92" y="236" width="458" height="7" fill="#0284C7"/>
+                    <rect x="92" y="244" width="454" height="4" fill="#9F224E"/>
+                    <g fill="#1E293B">
+                        <rect x="120" y="220" width="38" height="12" rx="2"/>
+                        <rect x="172" y="220" width="38" height="12" rx="2"/>
+                        <rect x="224" y="220" width="38" height="12" rx="2"/>
+                        <rect x="276" y="220" width="38" height="12" rx="2"/>
+                        <rect x="328" y="220" width="38" height="12" rx="2"/>
+                        <rect x="380" y="220" width="38" height="12" rx="2"/>
+                        <rect x="432" y="220" width="38" height="12" rx="2"/>
+                        <path d="M486 220 L530 220 L538 232 L486 232 Z"/>
+                    </g>
+                    <!-- Green Trees Below -->
+                    <circle cx="170" cy="360" r="35" fill="#10B981" fill-opacity="0.8"/>
+                    <circle cx="220" cy="370" r="28" fill="#059669" fill-opacity="0.85"/>
+                    <circle cx="420" cy="365" r="32" fill="#10B981" fill-opacity="0.8"/>
+                </svg>`
+            },
+            {
+                title: 'Mạng lưới Xe buýt điện trung tâm',
+                caption: 'Hệ thống xe buýt điện kết nối trực tiếp các nhà ga metro với khu dân cư, giảm tiếng ồn và khí thải carbon tại các trục đại lộ chính.',
+                svg: `<svg viewBox="0 0 640 400" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="640" height="400" fill="#F0FDF4"/>
+                    <!-- Boulevard & Trees -->
+                    <rect x="0" y="275" width="640" height="125" fill="#334155"/>
+                    <line x1="0" y1="335" x2="640" y2="335" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="24 18"/>
+                    <circle cx="95" cy="215" r="45" fill="#34D399"/>
+                    <rect x="90" y="245" width="10" height="30" fill="#78350F"/>
+                    <circle cx="535" cy="210" r="50" fill="#10B981"/>
+                    <rect x="530" y="245" width="10" height="30" fill="#78350F"/>
+                    <!-- Electric Bus -->
+                    <rect x="165" y="185" width="310" height="105" rx="14" fill="#059669"/>
+                    <rect x="165" y="245" width="310" height="12" fill="#FFFFFF" fill-opacity="0.9"/>
+                    <rect x="185" y="200" width="55" height="34" rx="4" fill="#E2E8F0"/>
+                    <rect x="252" y="200" width="55" height="34" rx="4" fill="#E2E8F0"/>
+                    <rect x="319" y="200" width="55" height="34" rx="4" fill="#E2E8F0"/>
+                    <rect x="386" y="200" width="72" height="34" rx="4" fill="#BAE6FD"/>
+                    <!-- Wheels -->
+                    <circle cx="235" cy="290" r="22" fill="#1E293B"/>
+                    <circle cx="235" cy="290" r="9" fill="#CBD5E1"/>
+                    <circle cx="405" cy="290" r="22" fill="#1E293B"/>
+                    <circle cx="405" cy="290" r="9" fill="#CBD5E1"/>
+                    <!-- Electric Leaf Badge -->
+                    <text x="275" y="274" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="13" font-weight="700">EV BUS • ZERO EMISSION</text>
+                </svg>`
+            },
+            {
+                title: 'Cầu đi bộ & Công viên ven sông Sài Gòn',
+                caption: 'Không gian công cộng ven sông được chỉnh trang đồng bộ, trở thành điểm hẹn văn hóa, thể thao và ngắm hoàng hôn yêu thích của người dân.',
+                svg: `<svg viewBox="0 0 640 400" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#FCE7F3"/>
+                            <stop offset="60%" stop-color="#FDE68A"/>
+                            <stop offset="100%" stop-color="#9F224E" stop-opacity="0.3"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="640" height="260" fill="url(#sunset)"/>
+                    <circle cx="320" cy="195" r="42" fill="#FFFFFF" fill-opacity="0.85"/>
+                    <!-- River -->
+                    <rect x="0" y="250" width="640" height="150" fill="#3B82F6" fill-opacity="0.35"/>
+                    <path d="M180 290 L460 290 M220 320 L420 320 M260 350 L380 350" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round"/>
+                    <!-- Architectural Pedestrian Bridge -->
+                    <path d="M0 245 Q320 140 640 245" stroke="#9F224E" stroke-width="8" fill="none"/>
+                    <path d="M0 255 Q320 205 640 255" stroke="#222222" stroke-width="6" fill="none"/>
+                    <g stroke="#9F224E" stroke-width="1.5" stroke-opacity="0.6">
+                        <line x1="160" y1="205" x2="160" y2="238"/>
+                        <line x1="240" y1="194" x2="240" y2="231"/>
+                        <line x1="320" y1="190" x2="320" y2="229"/>
+                        <line x1="400" y1="194" x2="400" y2="231"/>
+                        <line x1="480" y1="205" x2="480" y2="238"/>
+                    </g>
+                </svg>`
+            }
+        ];
+
+        let activePhotoIndex = 0;
+
+        function renderPhotoGallery() {
+            const mainStage = document.getElementById('main-photo-stage');
+            const titleEl = document.getElementById('photo-title');
+            const captionEl = document.getElementById('photo-caption');
+            const thumbsContainer = document.getElementById('photo-thumbnails');
+
+            const current = photoStories[activePhotoIndex];
+            mainStage.innerHTML = current.svg;
+            titleEl.textContent = current.title;
+            captionEl.textContent = current.caption;
+
+            thumbsContainer.innerHTML = photoStories.map((item, idx) => `
+                <button onclick="selectPhoto(${idx})"
+                    class="rounded-xl overflow-hidden border-2 transition-all text-left bg-white ${idx === activePhotoIndex ? 'border-vne-burgundy ring-2 ring-vne-burgundy/20' : 'border-vne-border opacity-75 hover:opacity-100'}">
+                    <div class="aspect-[16/10] w-full pointer-events-none">${item.svg}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectPhoto(idx) {
+            activePhotoIndex = idx;
+            renderPhotoGallery();
+        }
+
+        function openLightbox() {
+            const modal = document.getElementById('photo-lightbox');
+            const current = photoStories[activePhotoIndex];
+            document.getElementById('lightbox-stage').innerHTML = current.svg;
+            document.getElementById('lightbox-title').textContent = current.title;
+            document.getElementById('lightbox-caption').textContent = current.caption;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('photo-lightbox');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* -------------------------------------------------------
+           3. EDITORIAL BROADCAST VIDEO PLAYER (HTML5 CANVAS)
+        ------------------------------------------------------- */
+        const videoCanvas = document.getElementById('editorial-video-canvas');
+        const vCtx = videoCanvas.getContext('2d');
+        const scrubber = document.getElementById('video-scrubber');
+        const timecodeEl = document.getElementById('video-timecode');
+        const subtitleEl = document.getElementById('video-subtitle');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+
+        const VIDEO_DURATION = 45; // seconds
+        let videoTime = 0;
+        let isVideoPlaying = true;
+        let lastFrameTime = performance.now();
+
+        const videoSubtitles = [
+            { start: 0, end: 11, text: 'Trí tuệ nhân tạo đang hỗ trợ phóng viên phân tích hàng triệu điểm dữ liệu thời gian thực.' },
+            { start: 11, end: 23, text: 'Hệ thống kiểm chứng tự động giúp phát hiện tin giả và hình ảnh chỉnh sửa chỉ trong vài giây.' },
+            { start: 23, end: 35, text: 'Độc giả được cá nhân hóa bản tin theo lĩnh vực quan tâm với định dạng đa phương tiện.' },
+            { start: 35, end: 46, text: 'Tòa soạn số 2026: Kết hợp tốc độ của công nghệ và chuẩn mực nhân văn của báo chí.' }
+        ];
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function toggleVideoPlay() {
+            isVideoPlaying = !isVideoPlaying;
+            iconPlay.classList.toggle('hidden', isVideoPlaying);
+            iconPause.classList.toggle('hidden', !isVideoPlaying);
+        }
+
+        scrubber.addEventListener('input', (e) => {
+            videoTime = parseFloat(e.target.value);
+            updateVideoHUD();
+        });
+
+        function updateVideoHUD() {
+            scrubber.value = videoTime;
+            timecodeEl.textContent = `${formatTime(videoTime)} / ${formatTime(VIDEO_DURATION)}`;
+            const sub = videoSubtitles.find(s => videoTime >= s.start && videoTime < s.end) || videoSubtitles[0];
+            subtitleEl.textContent = sub.text;
+        }
+
+        function resizeVideoCanvas() {
+            const rect = videoCanvas.parentElement.getBoundingClientRect();
+            videoCanvas.width = rect.width * window.devicePixelRatio;
+            videoCanvas.height = rect.height * window.devicePixelRatio;
+            vCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        }
+
+        function drawBroadcastFrame(now) {
+            const dt = (now - lastFrameTime) / 1000;
+            lastFrameTime = now;
+
+            if (isVideoPlaying && currentSlide === 3) {
+                videoTime += dt;
+                if (videoTime >= VIDEO_DURATION) videoTime = 0;
+                updateVideoHUD();
+            }
+
+            const w = videoCanvas.width / window.devicePixelRatio;
+            const h = videoCanvas.height / window.devicePixelRatio;
+
+            // Dark Editorial Broadcast Background
+            vCtx.fillStyle = '#141418';
+            vCtx.fillRect(0, 0, w, h);
+
+            // Subtle Grid
+            vCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            vCtx.lineWidth = 1;
+            for (let x = 0; x < w; x += 32) {
+                vCtx.beginPath(); vCtx.moveTo(x, 0); vCtx.lineTo(x, h); vCtx.stroke();
+            }
+            for (let y = 0; y < h; y += 32) {
+                vCtx.beginPath(); vCtx.moveTo(0, y); vCtx.lineTo(w, y); vCtx.stroke();
+            }
+
+            // Animated AI Data Waveforms (VnExpress Burgundy + Soft White)
+            const t = videoTime * 2.2;
+            vCtx.beginPath();
+            for (let x = 0; x <= w; x += 4) {
+                const y = h * 0.48 + Math.sin(x * 0.02 + t) * 26 + Math.cos(x * 0.045 - t * 1.3) * 12;
+                if (x === 0) vCtx.moveTo(x, y);
+                else vCtx.lineTo(x, y);
+            }
+            vCtx.strokeStyle = '#9F224E';
+            vCtx.lineWidth = 3;
+            vCtx.stroke();
+
+            vCtx.beginPath();
+            for (let x = 0; x <= w; x += 6) {
+                const y = h * 0.48 + Math.sin(x * 0.015 - t * 0.8) * 18;
+                if (x === 0) vCtx.moveTo(x, y);
+                else vCtx.lineTo(x, y);
+            }
+            vCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            vCtx.lineWidth = 1.5;
+            vCtx.stroke();
+
+            // Animated Neural Nodes
+            for (let i = 0; i < 6; i++) {
+                const nx = w * (0.15 + i * 0.14);
+                const ny = h * 0.48 + Math.sin(nx * 0.02 + t) * 26;
+                vCtx.beginPath();
+                vCtx.arc(nx, ny, 5, 0, Math.PI * 2);
+                vCtx.fillStyle = '#FFFFFF';
+                vCtx.fill();
+                vCtx.beginPath();
+                vCtx.arc(nx, ny, 11 + Math.sin(t + i) * 3, 0, Math.PI * 2);
+                vCtx.strokeStyle = 'rgba(159, 34, 78, 0.55)';
+                vCtx.lineWidth = 1.5;
+                vCtx.stroke();
+            }
+
+            // Broadcast Telemetry Overlay Text
+            vCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            vCtx.font = '600 11px Inter, sans-serif';
+            vCtx.fillText('AI NEWSROOM ENGINE • LIVE ANALYTICS', 18, h - 54);
+
+            requestAnimationFrame(drawBroadcastFrame);
+        }
+
+        /* -------------------------------------------------------
+           4. SHARE / COPY LINK & TOAST NOTIFICATION
+        ------------------------------------------------------- */
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        function copyShareLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép liên kết chuyên đề!');
+            } catch (err) {
+                showToast('Không thể sao chép liên kết.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        /* -------------------------------------------------------
+           5. INITIALIZATION
+        ------------------------------------------------------- */
+        window.addEventListener('resize', resizeVideoCanvas);
+        window.onload = function () {
+            renderPhotoGallery();
+            updateUI();
+            resizeVideoCanvas();
+            updateVideoHUD();
+            requestAnimationFrame(drawBroadcastFrame);
+        };
+    </script>
+</body>
+</html>
